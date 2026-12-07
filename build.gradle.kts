@@ -43,7 +43,6 @@ dependencies {
     compileOnly("net.luckperms:api:5.4")
     compileOnly("me.clip:placeholderapi:2.11.6")
 
-    testImplementation("io.papermc.paper:paper-api:$paperVersion.build.+")
     testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
 }
 
