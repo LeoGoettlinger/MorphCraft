@@ -19,7 +19,7 @@ Standardmäßig wird gegen Paper 26.3 gebaut. Beide Ziele lassen sich gezielt te
 
 Unter Windows kannst du `./gradlew` durch `gradlew.bat` ersetzen. Die jeweiligen JARs liegen
 unter `build/libs/`, zum Beispiel `MorphCraft-1.0.0-paper-26.2.jar`. GitHub Actions baut und
-testet beide Paper-Versionen bei jedem Push und Pull Request.
+testet beide Paper-Versionen bei jedem Push und Pull Request. Ein `v*`-Tag baut beide Varianten erneut und hängt die getesteten JARs automatisch an den GitHub Release an.
 
 ## Installation auf dem Server
 
