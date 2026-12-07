@@ -93,6 +93,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
+          set +e
           set -x
           ls -lah release-assets
           if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
