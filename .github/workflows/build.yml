@@ -42,6 +42,16 @@ jobs:
             grep -E '^(FAILURE:|> |.*(FAILED|error:|Unresolved reference|Could not resolve|Could not find|No matching variant|Could not determine|What went wrong|Exception is|Exception|Error|expected:|but was:))' gradle-build.log | tail -n 30 | while IFS= read -r line; do
               echo "::error title=Gradle failure::$line"
             done
+            python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          for report in Path('build/test-results/test').glob('TEST-*.xml'):
+              root = ET.parse(report).getroot()
+              for case in root.findall('.//testcase'):
+                  for failure in (*case.findall('failure'), *case.findall('error')):
+                      message = failure.attrib.get('message', '').replace('\\n', ' ')[:400]
+                      print(f"::error title=Test failure::{case.attrib.get('classname')}.{case.attrib.get('name')}: {message}")
+          PY
           fi
           exit "$result"
       - name: Upload plugin JAR
