@@ -18,7 +18,12 @@ java {
 }
 
 repositories {
-    mavenCentral()
+    mavenCentral {
+        content {
+            // Paper API versions are only published on PaperMC; avoid metadata lookups on Maven Central.
+            excludeGroup("io.papermc.paper")
+        }
+    }
     maven("https://repo.papermc.io/repository/maven-public/") {
         name = "papermc"
     }
