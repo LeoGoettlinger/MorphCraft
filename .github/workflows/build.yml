@@ -91,9 +91,23 @@ jobs:
       - name: Create release and attach plugin JARs
         env:
           GH_TOKEN: ${{ github.token }}
+        shell: bash
         run: |
+          set -x
+          ls -lah release-assets
           if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release create "$GITHUB_REF_NAME" --title "MorphCraft $GITHUB_REF_NAME" \
-              --notes "MorphCraft release for Paper 26.2 and 26.3. Includes one tested plugin JAR for each Paper API line."
+            gh release create "$GITHUB_REF_NAME" --target "$GITHUB_SHA" \
+              --title "MorphCraft $GITHUB_REF_NAME" \
+              --notes "MorphCraft release for Paper 26.2 and 26.3. Includes one tested plugin JAR for each Paper API line." 2>&1 | tee release-create.log
+            result=${PIPESTATUS[0]}
+            if [ "$result" -ne 0 ]; then
+              while IFS= read -r line; do echo "::error title=Release creation::$line"; done < release-create.log
+              exit "$result"
+            fi
           fi
-          gh release upload "$GITHUB_REF_NAME" release-assets/*.jar --clobber
+          gh release upload "$GITHUB_REF_NAME" release-assets/*.jar --clobber 2>&1 | tee release-upload.log
+          result=${PIPESTATUS[0]}
+          if [ "$result" -ne 0 ]; then
+            while IFS= read -r line; do echo "::error title=Release asset upload::$line"; done < release-upload.log
+          fi
+          exit "$result"
