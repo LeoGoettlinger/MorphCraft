@@ -42,8 +42,8 @@ import java.util.Locale;
  */
 public final class MorphCraft extends JavaPlugin {
 
-    /** Bekannte, von PacketEvents/LibsDisguises zum Zeitpunkt der Erstellung offiziell gelistete MC-Versionen. */
-    private static final List<String> KNOWN_SUPPORTED_MC_VERSIONS = List.of("26.1", "26.1.1", "26.1.2");
+    /** Paper/Minecraft-Versionen, gegen die die Plugin-Artefakte gebaut und getestet werden. */
+    private static final List<String> KNOWN_SUPPORTED_MC_VERSIONS = List.of("26.2", "26.3");
 
     private ConfigManager configManager;
     private PlayerDataManager playerDataManager;

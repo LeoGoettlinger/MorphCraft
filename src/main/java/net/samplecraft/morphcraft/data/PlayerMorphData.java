@@ -87,6 +87,9 @@ public class PlayerMorphData {
 
     /** Erhöht den Kill-Fortschritt für ein Mob um 1 und gibt den neuen Stand zurück. */
     public int incrementKillProgress(String mob) {
+        if (mob == null || mob.isBlank()) {
+            return 0;
+        }
         String key = mob.toUpperCase(Locale.ROOT);
         int updated = killProgress.getOrDefault(key, 0) + 1;
         killProgress.put(key, updated);
@@ -94,8 +97,14 @@ public class PlayerMorphData {
     }
 
     public void setKillProgress(String mob, int value) {
-        if (mob != null) {
-            killProgress.put(mob.toUpperCase(Locale.ROOT), value);
+        if (mob != null && !mob.isBlank()) {
+            String key = mob.toUpperCase(Locale.ROOT);
+            int progress = Math.max(0, value);
+            if (progress == 0) {
+                killProgress.remove(key);
+            } else {
+                killProgress.put(key, progress);
+            }
         }
     }
 

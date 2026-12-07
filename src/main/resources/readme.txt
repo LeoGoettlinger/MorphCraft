@@ -1,7 +1,7 @@
 MorphCraft
 ==========
 Autor: SampleCraft
-Serverseitiges Morph-Plugin fuer Minecraft/Paper 26.1.2 (Purpur-kompatibel).
+Serverseitiges Morph-Plugin fuer Minecraft/Paper 26.2 und 26.3.
 Kein Client-Mod noetig - benoetigt LibsDisguises + PacketEvents als Abhaengigkeit.
 
 WAS MACHT DAS PLUGIN?

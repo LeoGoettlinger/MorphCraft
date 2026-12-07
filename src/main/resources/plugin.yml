@@ -1,7 +1,7 @@
 name: MorphCraft
 version: '1.0.0'
 main: net.samplecraft.morphcraft.MorphCraft
-api-version: '26.1.2'
+api-version: '${paperApiVersion}'
 author: SampleCraft
 description: Serverseitiges Morph-Plugin mit umschaltbarem RANDOM- und KILL_UNLOCK-Modus. Kein Client-Mod nötig.
 website: https://github.com/samplecraft/morphcraft

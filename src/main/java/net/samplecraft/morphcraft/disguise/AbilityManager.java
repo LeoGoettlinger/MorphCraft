@@ -72,6 +72,9 @@ public class AbilityManager {
     // eine Flugberechtigung wegnimmt, die z. B. ein anderes Plugin (Kit, Fly-Command, ...) unabhängig
     // von MorphCraft gewährt hat.
     private final java.util.Set<UUID> flightGrantedByUs = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    // Existing vanilla/plugin potion effects are preserved while MorphCraft temporarily
+    // overrides managed effects, then restored with their elapsed duration deducted.
+    private final Map<UUID, Map<PotionEffectType, TimedPotionEffect>> originalPotionEffects = new ConcurrentHashMap<>();
 
     public AbilityManager(MorphCraft plugin) {
         this.plugin = plugin;
@@ -91,6 +94,16 @@ public class AbilityManager {
     // =====================================================================================
 
     public void applyPassive(Player player, String mob) {
+        originalPotionEffects.computeIfAbsent(player.getUniqueId(), ignored -> {
+            Map<PotionEffectType, TimedPotionEffect> snapshot = new java.util.HashMap<>();
+            for (PotionEffectType type : MANAGED_POTION_EFFECTS) {
+                PotionEffect current = player.getPotionEffect(type);
+                if (current != null) {
+                    snapshot.put(type, new TimedPotionEffect(current, System.currentTimeMillis()));
+                }
+            }
+            return snapshot;
+        });
         MobProfile profile = MobProfileRegistry.get(mob);
         double power = power();
 
@@ -171,10 +184,28 @@ public class AbilityManager {
         removeModifier(player, Attribute.GENERIC_WATER_MOVEMENT_EFFICIENCY, KEY_WATER_EFF);
         removeHealthOverride(player);
 
-        for (PotionEffectType type : MANAGED_POTION_EFFECTS) {
-            player.removePotionEffect(type);
+        Map<PotionEffectType, TimedPotionEffect> previousEffects = originalPotionEffects.remove(player.getUniqueId());
+        if (previousEffects != null) {
+            for (PotionEffectType type : MANAGED_POTION_EFFECTS) {
+                player.removePotionEffect(type);
+                TimedPotionEffect previous = previousEffects.get(type);
+                if (previous != null) {
+                    PotionEffect original = previous.effect();
+                    int remainingTicks = original.getDuration();
+                    if (remainingTicks != Integer.MAX_VALUE) {
+                        long elapsedTicks = Math.max(0L, (System.currentTimeMillis() - previous.capturedAtMillis()) / 50L);
+                        remainingTicks = (int) Math.max(0L, remainingTicks - elapsedTicks);
+                    }
+                    if (remainingTicks > 0) {
+                        player.addPotionEffect(new PotionEffect(type, remainingTicks, original.getAmplifier(),
+                                original.isAmbient(), original.hasParticles(), original.hasIcon()));
+                    }
+                }
+            }
         }
     }
+
+    private record TimedPotionEffect(PotionEffect effect, long capturedAtMillis) {}
 
     /** Kleiner Partikel-/Sound-Übergang beim Morphen bzw. Entmorphen (rein kosmetisch). */
     public void playTransitionEffect(Player player) {
