@@ -1,0 +1,56 @@
+# MorphCraft - deutsche Texte (MiniMessage-Format: <green>, <red>, %platzhalter%, ...)
+# Wird automatisch neu geladen, sobald diese Datei geändert wird (kein Reload nötig).
+# Der Chat-Prefix wird zentral in config.yml (general.prefix) gesetzt, nicht hier.
+
+morph:
+  success: "<green>Du hast dich in <yellow>%mob%</yellow> verwandelt.</green>"
+  success-actionbar: "<green>✔ Verwandelt: <yellow>%mob%</yellow></green>"
+  not-unlocked: "<red>Du hast <yellow>%mob%</yellow> noch nicht freigeschaltet.</red>"
+  no-assigned-mob: "<red>Dir wurde noch kein Mob zugewiesen. Bitte kurz warten oder neu einloggen.</red>"
+  disabled-mob: "<red>%mob% ist auf diesem Server deaktiviert.</red>"
+  no-permission-mob: "<red>Du hast keine Berechtigung, dich in %mob% zu verwandeln.</red>"
+  cooldown: "<red>Bitte warte noch %seconds% Sekunde(n).</red>"
+  wrong-world: "<red>In dieser Welt ist Morphen nicht erlaubt.</red>"
+  usage-kill-unlock: "<red>Nutzung: /morph <mob></red>"
+
+unmorph:
+  success: "<green>Verkleidung beendet.</green>"
+  success-actionbar: "<gray>Verkleidung beendet</gray>"
+  not-morphed: "<red>Du bist aktuell nicht verkleidet.</red>"
+
+kill-unlock:
+  unlocked: "<gold>Neues Mob freigeschaltet: <yellow>%mob%</yellow>! Nutze /morph %mob%.</gold>"
+
+ability:
+  cooldown: "<red>Fähigkeit lädt noch: %seconds%s</red>"
+
+death:
+  message-default: "<yellow>%victim%</yellow> wurde von <yellow>%killer%</yellow> als <yellow>%killerMob%</yellow> getötet."
+
+menu:
+  title: "MorphCraft - Auswahl"
+  locked-lore: "<red>Noch nicht freigeschaltet</red>"
+  assigned-lore: "<green>Dein zugewiesenes Mob</green>"
+  unlocked-lore: "<green>Freigeschaltet - Klicken zum Morphen</green>"
+
+admin:
+  reloaded: "<green>Konfiguration und Spielerdaten neu geladen.</green>"
+  saved: "<green>Alle Spielerdaten wurden gespeichert.</green>"
+  mode-set: "<green>Modus auf <yellow>%mode%</yellow> gesetzt.</green>"
+  given: "<green>%player% hat %mob% erhalten.</green>"
+  rerolled: "<green>%player% hat ein neues zufälliges Mob erhalten: <yellow>%mob%</yellow></green>"
+  reset: "<green>Alle Morph-Daten von %player% wurden zurückgesetzt.</green>"
+  player-not-found: "<red>Spieler %player% nicht gefunden (muss online sein).</red>"
+  unknown-mob: "<red>Unbekanntes oder deaktiviertes Mob: %mob%</red>"
+  no-permission: "<red>Dazu hast du keine Berechtigung.</red>"
+  allmobs-enabled: "<green>Alle Mobs für %player% freigeschaltet (unabhängig vom Server-Modus), bis dies erneut ausgeführt wird.</green>"
+  allmobs-disabled: "<green>Admin-Freischaltung für %player% beendet - vorheriger Freischalt-/Zuweisungsstand gilt wieder.</green>"
+  allmobs-enabled-target: "<gold>Ein Admin hat vorübergehend alle Mobs für dich freigeschaltet.</gold>"
+  allmobs-disabled-target: "<gray>Deine Admin-Freischaltung wurde beendet - es gilt wieder dein normaler Stand.</gray>"
+
+general:
+  no-permission: "<red>Dazu hast du keine Berechtigung.</red>"
+  player-only: "<red>Dieser Befehl kann nur von Spielern verwendet werden.</red>"
+  plugin-disabled: "<red>MorphCraft ist auf diesem Server aktuell deaktiviert.</red>"
+  readme-disabled: "<red>Der /readme-Befehl ist deaktiviert.</red>"
+  rules-disabled: "<red>Der /rules-Befehl ist deaktiviert.</red>"

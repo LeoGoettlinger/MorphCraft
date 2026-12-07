@@ -1,0 +1,56 @@
+name: MorphCraft
+version: '1.0.0'
+main: net.samplecraft.morphcraft.MorphCraft
+api-version: '26.1.2'
+author: SampleCraft
+description: Serverseitiges Morph-Plugin mit umschaltbarem RANDOM- und KILL_UNLOCK-Modus. Kein Client-Mod nötig.
+website: https://github.com/samplecraft/morphcraft
+load: POSTWORLD
+depend: [LibsDisguises]
+softdepend: [LuckPerms, PlaceholderAPI]
+
+commands:
+  morph:
+    description: Verwandelt dich in ein Mob (RANDOM-Modus ohne Argument, KILL_UNLOCK mit Mob-Namen)
+    usage: "Benutzung: /<command> [mob]"
+    permission: morphcraft.use
+  unmorph:
+    description: Beendet deine aktuelle Verkleidung
+    usage: "Benutzung: /<command>"
+    permission: morphcraft.use
+  morphmenu:
+    description: Öffnet das Morph-Auswahlmenü
+    usage: "Benutzung: /<command>"
+    permission: morphcraft.use
+  morphadmin:
+    description: Administrative Befehle für MorphCraft
+    usage: "Benutzung: /<command> reload|save|setmode <RANDOM|KILL_UNLOCK>|give <Spieler> <Mob>|reroll <Spieler>|reset <Spieler>|allmobs [Spieler]"
+    permission: morphcraft.admin
+  readme:
+    description: Zeigt eine kurze Erklärung/Anleitung zu MorphCraft an
+    usage: "Benutzung: /<command>"
+    aliases: [tutorial]
+  rules:
+    description: Zeigt die Server-/Morph-Regeln an
+    usage: "Benutzung: /<command>"
+    aliases: [regeln]
+
+permissions:
+  morphcraft.use:
+    description: Erlaubt die Nutzung von /morph, /unmorph und /morphmenu
+    default: true
+  morphcraft.into.*:
+    description: Erlaubt das Morphen in jedes freigeschaltete/zugewiesene Mob
+    default: true
+  morphcraft.bypasskill.*:
+    description: Erlaubt das Freischalten von Mobs ohne vorheriges Töten (KILL_UNLOCK-Modus)
+    default: op
+  morphcraft.bypasscooldown:
+    description: Ignoriert Morph- und Fähigkeiten-Cooldowns
+    default: op
+  morphcraft.admin:
+    description: Erlaubt die Nutzung aller /morphadmin-Befehle
+    default: op
+  morphcraft.admin.allmobs:
+    description: Erlaubt zusätzlich /morphadmin allmobs (schaltet testweise ALLE Mobs frei)
+    default: op

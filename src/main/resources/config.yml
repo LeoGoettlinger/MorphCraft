@@ -1,0 +1,510 @@
+# ============================================================
+#   MorphCraft - Konfiguration
+#   Autor: SampleCraft
+# ============================================================
+
+general:
+  # Genereller Ein/Aus-Schalter für das gesamte Plugin. Bei false reagieren /morph, /unmorph,
+  # /morphmenu und die Shift-Klick-Fähigkeiten nicht mehr (Admin-Befehle bleiben nutzbar).
+  # Änderungen an dieser Datei werden automatisch neu eingelesen (kein Neustart/Reload nötig).
+  enabled: true
+
+  # Prefix vor jeder Chat-Nachricht (MiniMessage-Format). Gilt sprachunabhängig für de/en.
+  prefix: "<dark_gray>[<gold>MorphCraft</gold>]</dark_gray> "
+
+  # Sprache für messages_<lang>.yml (aktuell verfügbar: de, en)
+  language: de
+
+  # Erlaubte Welten (Whitelist anhand des Welt-Namens). Leere Liste = überall erlaubt.
+  enabled-worlds: []
+
+  # Intervall in Sekunden, in dem spieler.yml zusätzlich zur ereignisbasierten Speicherung
+  # automatisch neu geschrieben wird (Absicherung gegen Datenverlust bei Server-Crashes).
+  autosave-interval-seconds: 300
+
+  # Wird die Verkleidung beim Tod des Spielers automatisch beendet?
+  unmorph-on-death: true
+
+  # Standard-Cooldown in Sekunden zwischen zwei /morph-Aufrufen (0 = kein Cooldown)
+  default-morph-cooldown-seconds: 5
+
+  # Standard-Cooldown in Sekunden für aktive Fähigkeiten (Shift+Linksklick),
+  # z. B. Enderman-Teleport oder Ghast-Feuerball. Wird durch abilities.power-multiplier skaliert.
+  default-ability-cooldown-seconds: 8
+
+  # Anzahl zu tötender Mobs eines Typs, bevor er im KILL_UNLOCK-Modus freigeschaltet wird
+  # (nur relevant, wenn ein Mob unten kein eigenes required-kills gesetzt hat)
+  default-required-kills: 1
+
+# Globaler Modus: RANDOM oder KILL_UNLOCK
+#
+# RANDOM:      Jeder Spieler bekommt beim ersten Join automatisch EIN zufälliges Mob zugewiesen
+#              (aus dem Kandidatenkreis, siehe random-mode.max-mob-intensity unten) und kann
+#              sich ausschließlich in dieses eine Mob morphen (/morph ohne Argument).
+# KILL_UNLOCK: Spieler schalten Mobs frei, indem sie einen Mob dieses Typs töten, und können
+#              per /morph <mob> zwischen allen freigeschalteten Mobs wechseln.
+#
+# Kann jederzeit per /morphadmin setmode <RANDOM|KILL_UNLOCK> zur Laufzeit umgeschaltet werden.
+# WICHTIG: Ein Moduswechsel löscht keine Daten - Zuweisungen (RANDOM) und Freischaltungen
+# (KILL_UNLOCK) bleiben unabhängig vom aktuell aktiven Modus dauerhaft in spieler.yml erhalten.
+mode: KILL_UNLOCK
+
+# Mobs, die NIEMALS morphbar/erhältlich sein sollen - unabhängig von "enabled" weiter unten und
+# unabhängig vom Modus. Praktisch für einen schnellen Ausschluss ohne den mobs:-Block unten
+# durchsuchen zu müssen. Beispiel: [WARDEN, WITHER]
+blacklist: []
+
+random-mode:
+  # DER REGLER für "wie krass die Mobs sind, die man im RANDOM-Modus bekommen kann".
+  # Stufen (aufsteigend): LOW < MEDIUM < HIGH < EXTREME
+  # Ein Mob landet nur dann im Zufalls-Kandidatenkreis, wenn seine Fähigkeits-Einstufung
+  # (siehe Kommentare im mobs:-Block unten) höchstens dieser Stufe entspricht.
+  # WICHTIG: harmlose Mobs der Stufe LOW (z. B. ein Schwein) sind bei JEDER Einstellung immer
+  # im Kandidatenkreis enthalten - ein höherer Wert fügt nur zusätzliche, stärkere Möglichkeiten
+  # hinzu, er nimmt nichts weg.
+  #   LOW     -> z. B. nur Schwein/Kuh/Huhn/Fisch & Co. (rein kosmetisch, keine Kampf-Boni)
+  #   MEDIUM  -> zusätzlich z. B. Spinne, Skelett, Zombie mit Bogen, Iron Golem, ...
+  #   HIGH    -> zusätzlich z. B. Creeper, Blaze, Enderman, Ravager, Guardian, ...
+  #   EXTREME -> zusätzlich z. B. Warden, Wither (nur falls unten auch enabled: true!)
+  max-mob-intensity: MEDIUM
+
+abilities:
+  # DER REGLER für "wie stark die Fähigkeiten wirken" - gilt gleichermaßen für RANDOM UND
+  # KILL_UNLOCK. 1.0 = Standard. Werte > 1.0 verstärken Angriffs-/Rückstoß-Boni, Sprung-/
+  # Regenerations-Stärke usw. UND verkürzen die Cooldowns aktiver Fähigkeiten (öfter nutzbar,
+  # also "stärker"). Werte < 1.0 schwächen entsprechend ab. 0 = passive Attribut-/Effekt-Boni
+  # faktisch aus, aktive Fähigkeiten bleiben nutzbar, aber ohne verstärkten Effekt.
+  power-multiplier: 1.0
+
+# Pro-Mob-Einstellungen. Der Key muss einem gültigen Bukkit-EntityType / LibsDisguises-
+# DisguiseType entsprechen. Fähigkeiten/Attribute je Mob sind fest im Plugin hinterlegt
+# (MobProfileRegistry) - hier wird nur gesteuert OB ein Mob nutzbar ist und mit welchen
+# Cooldown-/Freischalt-/Leben-Werten.
+mobs:
+  PIG:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 0
+  COW:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 0
+  MOOSHROOM:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 0
+  SHEEP:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 0
+  VILLAGER:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 0
+  WANDERING_TRADER:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 0
+  SNIFFER:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 0
+  PANDA:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 0
+  ZOMBIE:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 0
+  ZOMBIE_VILLAGER:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 0
+  CHICKEN:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 0
+  ARMADILLO:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 0
+  CAT:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 0
+  FOX:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 0
+  WOLF:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 0
+  OCELOT:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 0
+  RABBIT:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 0
+  FROG:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 0
+  SLIME:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 0
+  BAT:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 0
+  PARROT:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 0
+  ALLAY:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 0
+  AXOLOTL:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 0
+  HORSE:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 0
+  DONKEY:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 0
+  MULE:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 0
+  SKELETON_HORSE:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 0
+  CAMEL:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 0
+  TURTLE:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 0
+  COD:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 0
+  SALMON:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 0
+  TROPICAL_FISH:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 0
+  SQUID:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 0
+  GLOW_SQUID:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 0
+  TADPOLE:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 0
+  DOLPHIN:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 0
+  DROWNED:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 0
+  STRIDER:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 0
+  SILVERFISH:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 0
+  ENDERMITE:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 0
+  PIGLIN:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 0
+  POLAR_BEAR:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 8
+  IRON_GOLEM:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 8
+  PUFFERFISH:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 8
+  BEE:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 8
+  HUSK:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 8
+  SNOW_GOLEM:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 8
+  LLAMA:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 8
+  TRADER_LLAMA:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 8
+  GOAT:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 8
+  SPIDER:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 8
+  CAVE_SPIDER:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 8
+  ZOMBIFIED_PIGLIN:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 8
+  VINDICATOR:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 8
+  PILLAGER:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 8
+  VEX:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 8
+  SKELETON:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 8
+  STRAY:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 8
+  MAGMA_CUBE:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 8
+  PHANTOM:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 8
+  BOGGED:
+    enabled: true
+    required-kills: 1
+    health-override: -1
+    ability-cooldown-seconds: 8
+  CREEPER:
+    enabled: true
+    required-kills: 2
+    health-override: -1
+    ability-cooldown-seconds: 12
+    explosion-block-damage: false
+  BLAZE:
+    enabled: true
+    required-kills: 2
+    health-override: -1
+    ability-cooldown-seconds: 12
+  GHAST:
+    enabled: true
+    required-kills: 2
+    health-override: -1
+    ability-cooldown-seconds: 12
+  ENDERMAN:
+    enabled: true
+    required-kills: 2
+    health-override: -1
+    ability-cooldown-seconds: 12
+  SHULKER:
+    enabled: true
+    required-kills: 2
+    health-override: -1
+    ability-cooldown-seconds: 12
+  EVOKER:
+    enabled: true
+    required-kills: 2
+    health-override: -1
+    ability-cooldown-seconds: 12
+  WITCH:
+    enabled: true
+    required-kills: 2
+    health-override: -1
+    ability-cooldown-seconds: 12
+  HOGLIN:
+    enabled: true
+    required-kills: 2
+    health-override: -1
+    ability-cooldown-seconds: 12
+  ZOGLIN:
+    enabled: true
+    required-kills: 2
+    health-override: -1
+    ability-cooldown-seconds: 12
+  RAVAGER:
+    enabled: true
+    required-kills: 2
+    health-override: -1
+    ability-cooldown-seconds: 12
+  PIGLIN_BRUTE:
+    enabled: true
+    required-kills: 2
+    health-override: -1
+    ability-cooldown-seconds: 12
+  GUARDIAN:
+    enabled: true
+    required-kills: 2
+    health-override: -1
+    ability-cooldown-seconds: 12
+  ELDER_GUARDIAN:
+    enabled: true
+    required-kills: 2
+    health-override: -1
+    ability-cooldown-seconds: 12
+  WITHER_SKELETON:
+    enabled: true
+    required-kills: 2
+    health-override: -1
+    ability-cooldown-seconds: 12
+  WARDEN:
+    enabled: false
+    required-kills: 3
+    health-override: -1
+    ability-cooldown-seconds: 20
+  WITHER:
+    enabled: false
+    required-kills: 3
+    health-override: -1
+    ability-cooldown-seconds: 20
+  ENDER_DRAGON:
+    enabled: false
+    required-kills: 3
+    health-override: -1
+    ability-cooldown-seconds: 20
+  GIANT:
+    enabled: false
+    required-kills: 3
+    health-override: -1
+    ability-cooldown-seconds: 20
+
+disguise:
+  # Ersetzt Spieler-Sounds (Schaden, Sterben, ...) durch die des jeweiligen Mobs (LibsDisguises).
+  replace-sounds: true
+  # Third-Person-Selfview: der Spieler sieht sich selbst (3rd-Person-Kamera, Taste F5) ebenfalls
+  # als Mob. Die reine Ego-Perspektive (1st Person) zeigt technisch trotzdem weiterhin den
+  # normalen Spieler-Arm/-Körper - das ist rein serverseitig ohne Client-Mod nicht änderbar.
+  view-self-disguise: true
+  # Skaliert das Spielermodell optisch auf die ungefähre Größe des Mobs (z. B. klein bei
+  # Huhn/Fledermaus, groß bei Ravager/Warden). Nutzt LibsDisguises' eigene Skalierung.
+  scale-to-mob-size: true
+  # Passt zusätzlich die tatsächliche Kollisions-Hitbox an die Mob-Größe an (nicht nur die
+  # Optik). Kann PvP/Interaktionen/Türdurchgänge beeinflussen, daher standardmäßig deaktiviert -
+  # ohne dieses Flag bleibt die reguläre Spieler-Hitbox bestehen, auch wenn das Modell optisch
+  # skaliert ist.
+  modify-bounding-box: false
+  # Blendet den Namen (Gamertag) über dem Kopf des verkleideten Spielers für alle sichtbar aus
+  # (per Scoreboard-Team, NAME_TAG_VISIBILITY=NEVER). Bei false bleibt der Name sichtbar.
+  hide-nametag: true
+
+packetevents-version-check:
+  # Beim Start prüfen, ob die erkannte Serverversion zu den bei Erstellung dieses Plugins
+  # bekannten, offiziell von PacketEvents/LibsDisguises unterstützten Versionen passt.
+  # Bei Nichtübereinstimmung wird nur gewarnt (true) statt den Start abzubrechen.
+  warn-only: true
+
+commands:
+  # /readme (Alias /tutorial) - liest tutorial.yml vor. Bei false: Befehl meldet nur "deaktiviert".
+  readme-enabled: true
+  # /rules (Alias /regeln) - liest rules.yml vor. Bei false: Befehl meldet nur "deaktiviert".
+  rules-enabled: true

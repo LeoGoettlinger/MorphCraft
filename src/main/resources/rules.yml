@@ -1,0 +1,11 @@
+# Wird per /rules (Alias /regeln) zeilenweise im Chat ausgegeben.
+# Beispiel-Regeln - bitte an den eigenen Server anpassen! Diese Datei wird NICHT durch
+# Plugin-Updates überschrieben.
+lines:
+  - "<gold><bold>=== Server-Regeln (Morphen) ===</bold></gold>"
+  - "<gray>1. Nutze Morph-Fähigkeiten nicht, um Regeln zu umgehen (z. B. Enderman-Teleport durch Wände-Exploits).</gray>"
+  - "<gray>2. Kein absichtliches Ausnutzen von Fähigkeiten, um andere Spieler zu griefen.</gray>"
+  - "<gray>3. Admin-Entscheidungen zu Mob-Verfügbarkeit/Balance sind final.</gray>"
+  - "<gray>4. Bei Bugs bitte im Discord/Forum melden statt sie auszunutzen.</gray>"
+  - ""
+  - "<yellow>Diese Regeln sind ein Platzhalter - bitte in rules.yml an euren Server anpassen!</yellow>"

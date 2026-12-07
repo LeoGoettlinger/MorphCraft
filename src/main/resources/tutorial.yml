@@ -1,0 +1,21 @@
+# Wird per /readme (Alias /tutorial) zeilenweise im Chat ausgegeben.
+# Jede Zeile ist normaler MiniMessage-Text (<green>, <yellow>, <bold>, ...).
+# Diese Datei kann frei angepasst werden - sie wird NICHT durch Plugin-Updates überschrieben.
+lines:
+  - "<gold><bold>=== MorphCraft - Anleitung ===</bold></gold>"
+  - "<gray>Mit MorphCraft kannst du dich in Mobs verwandeln - komplett ohne Mods!</gray>"
+  - ""
+  - "<yellow>/morph <mob></yellow> <gray>- verwandle dich (im RANDOM-Modus reicht /morph ohne Namen)</gray>"
+  - "<yellow>/unmorph</yellow> <gray>- beende deine aktuelle Verkleidung</gray>"
+  - "<yellow>/morphmenu</yellow> <gray>- öffne die Auswahl per Menü</gray>"
+  - ""
+  - "<aqua>Fähigkeiten:</aqua> <gray>Schleiche (Shift) + Linksklick, um die aktive Fähigkeit</gray>"
+  - "<gray>deines aktuellen Mobs auszulösen (sofern es eine hat, z. B. Enderman-Teleport).</gray>"
+  - ""
+  - "<aqua>Freischalten:</aqua> <gray>Im Standard-Modus schaltest du ein Mob frei, indem du</gray>"
+  - "<gray>einen Mob dieses Typs tötest. Danach ist es dauerhaft per /morph nutzbar.</gray>"
+  - ""
+  - "<gray>Hinweis: Deine eigene Ego-Perspektive zeigt weiterhin deinen Spieler-Arm -</gray>"
+  - "<gray>andere Spieler sehen dich aber ganz normal als das gewählte Mob.</gray>"
+  - ""
+  - "<gray>Siehe auch: <white>/rules</white> für die Server-Regeln.</gray>"

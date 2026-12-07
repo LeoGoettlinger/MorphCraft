@@ -1,0 +1,56 @@
+# MorphCraft - English texts (MiniMessage format: <green>, <red>, %placeholder%, ...)
+# Automatically reloaded as soon as this file changes (no reload needed).
+# The chat prefix is set centrally in config.yml (general.prefix), not here.
+
+morph:
+  success: "<green>You morphed into <yellow>%mob%</yellow>.</green>"
+  success-actionbar: "<green>✔ Morphed: <yellow>%mob%</yellow></green>"
+  not-unlocked: "<red>You haven't unlocked <yellow>%mob%</yellow> yet.</red>"
+  no-assigned-mob: "<red>You haven't been assigned a mob yet. Please wait a moment or relog.</red>"
+  disabled-mob: "<red>%mob% is disabled on this server.</red>"
+  no-permission-mob: "<red>You don't have permission to morph into %mob%.</red>"
+  cooldown: "<red>Please wait %seconds% more second(s).</red>"
+  wrong-world: "<red>Morphing isn't allowed in this world.</red>"
+  usage-kill-unlock: "<red>Usage: /morph <mob></red>"
+
+unmorph:
+  success: "<green>Disguise ended.</green>"
+  success-actionbar: "<gray>Disguise ended</gray>"
+  not-morphed: "<red>You're not currently morphed.</red>"
+
+kill-unlock:
+  unlocked: "<gold>New mob unlocked: <yellow>%mob%</yellow>! Use /morph %mob%.</gold>"
+
+ability:
+  cooldown: "<red>Ability recharging: %seconds%s</red>"
+
+death:
+  message-default: "<yellow>%victim%</yellow> was slain by <yellow>%killer%</yellow> disguised as <yellow>%killerMob%</yellow>."
+
+menu:
+  title: "MorphCraft - Selection"
+  locked-lore: "<red>Not unlocked yet</red>"
+  assigned-lore: "<green>Your assigned mob</green>"
+  unlocked-lore: "<green>Unlocked - click to morph</green>"
+
+admin:
+  reloaded: "<green>Configuration and player data reloaded.</green>"
+  saved: "<green>All player data has been saved.</green>"
+  mode-set: "<green>Mode set to <yellow>%mode%</yellow>.</green>"
+  given: "<green>%player% received %mob%.</green>"
+  rerolled: "<green>%player% received a new random mob: <yellow>%mob%</yellow></green>"
+  reset: "<green>All morph data for %player% has been reset.</green>"
+  player-not-found: "<red>Player %player% not found (must be online).</red>"
+  unknown-mob: "<red>Unknown or disabled mob: %mob%</red>"
+  no-permission: "<red>You don't have permission to do that.</red>"
+  allmobs-enabled: "<green>All mobs unlocked for %player% (regardless of server mode) until this is run again.</green>"
+  allmobs-disabled: "<green>Admin unlock for %player% ended - their previous unlock/assignment state applies again.</green>"
+  allmobs-enabled-target: "<gold>An admin has temporarily unlocked all mobs for you.</gold>"
+  allmobs-disabled-target: "<gray>Your admin unlock has ended - your normal state applies again.</gray>"
+
+general:
+  no-permission: "<red>You don't have permission to do that.</red>"
+  player-only: "<red>This command can only be used by players.</red>"
+  plugin-disabled: "<red>MorphCraft is currently disabled on this server.</red>"
+  readme-disabled: "<red>The /readme command is disabled.</red>"
+  rules-disabled: "<red>The /rules command is disabled.</red>"
