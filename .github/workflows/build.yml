@@ -73,3 +73,27 @@ jobs:
           name: MorphCraft-paper-${{ matrix.paper-version }}
           path: build/libs/MorphCraft-*.jar
           if-no-files-found: error
+
+  publish-release:
+    name: Publish GitHub release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download Paper build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: MorphCraft-paper-*
+          merge-multiple: true
+          path: release-assets
+      - name: Create release and attach plugin JARs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" --title "MorphCraft $GITHUB_REF_NAME" \
+              --notes "MorphCraft release for Paper 26.2 and 26.3. Includes one tested plugin JAR for each Paper API line."
+          fi
+          gh release upload "$GITHUB_REF_NAME" release-assets/*.jar --clobber
