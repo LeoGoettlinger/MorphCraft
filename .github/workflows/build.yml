@@ -27,7 +27,20 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
       - name: Build and test
-        run: ./gradlew --no-daemon clean test build -PpaperVersion=${{ matrix.paper-version }}
+        shell: bash
+        run: |
+          set +e
+          ./gradlew --no-daemon clean test build -PpaperVersion=${{ matrix.paper-version }} --stacktrace --console=plain 2>&1 | tee gradle-build.log
+          result=${PIPESTATUS[0]}
+          if [ "$result" -ne 0 ]; then
+            {
+              echo '### Gradle failure details'
+              echo '```text'
+              tail -n 120 gradle-build.log
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$result"
       - name: Upload plugin JAR
         uses: actions/upload-artifact@v4
         with:
