@@ -18,9 +18,9 @@ jobs:
         paper-version: ["26.2", "26.3"]
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
       - name: Set up Java 25
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "25"
@@ -42,6 +42,9 @@ jobs:
             grep -E '^(FAILURE:|> |.*(FAILED|error:|Unresolved reference|Could not resolve|Could not find|No matching variant|Could not determine|What went wrong|Exception is|Exception|Error|expected:|but was:))' gradle-build.log | tail -n 30 | while IFS= read -r line; do
               echo "::error title=Gradle failure::$line"
             done
+            awk '/What went wrong:/{remaining=20} remaining > 0 {print; remaining--}' gradle-build.log | while IFS= read -r line; do
+              echo "::error title=Gradle failure context::$line"
+            done
             python3 - <<'PY'
           import xml.etree.ElementTree as ET
           from pathlib import Path
@@ -54,6 +57,16 @@ jobs:
           PY
           fi
           exit "$result"
+      - name: Upload test diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: MorphCraft-diagnostics-${{ matrix.paper-version }}
+          path: |
+            gradle-build.log
+            build/test-results/test/
+            build/reports/tests/test/
+          if-no-files-found: ignore
       - name: Upload plugin JAR
         uses: actions/upload-artifact@v4
         with:
