@@ -2,7 +2,7 @@ package net.samplecraft.morphcraft.disguise;
 
 import org.bukkit.potion.PotionEffectType;
 
-import java.util.EnumSet;
+import java.util.LinkedHashSet;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -44,10 +44,9 @@ import static org.bukkit.potion.PotionEffectType.WITHER;
 /**
  * Zentrales, einmaliges Nachschlagewerk: welche Fähigkeiten/Attribute gehören zu welchem Mob.
  *
- * Deckt den regulären 26.1.2-Mob-Bestand ab (Java Edition). Sehr neue Mobs aus Drops NACH
- * 26.1.2 (z. B. der "Sulfur Cube" aus "Chaos Cubed") sind absichtlich NICHT enthalten, da sie
- * zum Zielzeitpunkt dieses Plugins kein Teil von 26.1.2 sind bzw. LibsDisguises sie zum Zeitpunkt
- * der Erstellung dieses Plugins möglicherweise noch nicht als DisguiseType unterstützt.
+ * Enthält die von MorphCraft bekannten Mob-Profile. Das ist bewusst unabhängig von der
+ * unterstützten Paper-API-Version: zusätzliche Mob-Typen bleiben auch ohne eigenes Profil
+ * morphbar und erhalten dann das neutrale Standardprofil.
  *
  * Einstufung der Fähigkeits-Intensität (siehe AbilityIntensity):
  * LOW    = rein passiv/kosmetisch, kein spürbarer Kampf-/Fähigkeitsvorteil
@@ -194,7 +193,7 @@ public final class MobProfileRegistry {
         private double knockbackResistanceBonus;
         private boolean fallImmune;
         private boolean aquatic;
-        private final Set<PotionEffectType> extraEffects = EnumSet.noneOf(PotionEffectType.class);
+        private final Set<PotionEffectType> extraEffects = new LinkedHashSet<>();
         private PotionEffectType onHitEffect;
         private int onHitAmplifier;
         private int onHitDurationTicks;
@@ -281,7 +280,7 @@ public final class MobProfileRegistry {
         }
 
         public Set<PotionEffectType> extraEffects() {
-            return extraEffects;
+            return Set.copyOf(extraEffects);
         }
 
         public PotionEffectType onHitEffect() {

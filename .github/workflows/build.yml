@@ -1,0 +1,114 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Paper ${{ matrix.paper-version }} · Java 25
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        paper-version: ["26.2", "26.3"]
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v5
+      - name: Set up Java 25
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "25"
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+      - name: Build and test
+        shell: bash
+        run: |
+          set +e
+          ./gradlew --no-daemon clean test build -PpaperVersion=${{ matrix.paper-version }} --stacktrace --console=plain 2>&1 | tee gradle-build.log
+          result=${PIPESTATUS[0]}
+          if [ "$result" -ne 0 ]; then
+            {
+              echo '### Gradle failure details'
+              echo '```text'
+              tail -n 120 gradle-build.log
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            grep -E '^(FAILURE:|> |.*(FAILED|error:|Unresolved reference|Could not resolve|Could not find|No matching variant|Could not determine|What went wrong|Exception is|Exception|Error|expected:|but was:))' gradle-build.log | tail -n 30 | while IFS= read -r line; do
+              echo "::error title=Gradle failure::$line"
+            done
+            awk '/What went wrong:/{remaining=20} remaining > 0 {print; remaining--}' gradle-build.log | while IFS= read -r line; do
+              echo "::error title=Gradle failure context::$line"
+            done
+            python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          for report in Path('build/test-results/test').glob('TEST-*.xml'):
+              root = ET.parse(report).getroot()
+              for case in root.findall('.//testcase'):
+                  for failure in (*case.findall('failure'), *case.findall('error')):
+                      message = failure.attrib.get('message', '').replace('\\n', ' ')[:400]
+                      print(f"::error title=Test failure::{case.attrib.get('classname')}.{case.attrib.get('name')}: {message}")
+          PY
+          fi
+          exit "$result"
+      - name: Upload test diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: MorphCraft-diagnostics-${{ matrix.paper-version }}
+          path: |
+            gradle-build.log
+            build/test-results/test/
+            build/reports/tests/test/
+          if-no-files-found: ignore
+      - name: Upload plugin JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: MorphCraft-paper-${{ matrix.paper-version }}
+          path: build/libs/MorphCraft-*.jar
+          if-no-files-found: error
+
+  publish-release:
+    name: Publish GitHub release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download Paper build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: MorphCraft-paper-*
+          merge-multiple: true
+          path: release-assets
+      - name: Create release and attach plugin JARs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set +e
+          set -x
+          ls -lah release-assets
+          if ! gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "MorphCraft $GITHUB_REF_NAME" \
+              --notes "MorphCraft release for Paper 26.2 and 26.3. Includes one tested plugin JAR for each Paper API line." 2>&1 | tee release-create.log
+            result=${PIPESTATUS[0]}
+            if [ "$result" -ne 0 ]; then
+              while IFS= read -r line; do echo "::error title=Release creation::$line"; done < release-create.log
+              exit "$result"
+            fi
+          fi
+          gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" release-assets/*.jar --clobber 2>&1 | tee release-upload.log
+          result=${PIPESTATUS[0]}
+          if [ "$result" -ne 0 ]; then
+            while IFS= read -r line; do echo "::error title=Release asset upload::$line"; done < release-upload.log
+          fi
+          exit "$result"

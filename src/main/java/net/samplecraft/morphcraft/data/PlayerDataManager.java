@@ -135,16 +135,20 @@ public class PlayerDataManager {
     }
 
     public void shutdown() {
-        saveBlocking();
+        // Drain queued autosaves before writing the final snapshot. Otherwise an older queued
+        // snapshot could finish after saveBlocking() and overwrite the newest player state.
         ioExecutor.shutdown();
         try {
-            if (!ioExecutor.awaitTermination(5, TimeUnit.SECONDS)) {
+            if (!ioExecutor.awaitTermination(30, TimeUnit.SECONDS)) {
+                plugin.getLogger().warning("Spielerdaten-Speicherqueue brauchte zu lange; breche alte Schreibvorgänge ab.");
                 ioExecutor.shutdownNow();
+                ioExecutor.awaitTermination(5, TimeUnit.SECONDS);
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             ioExecutor.shutdownNow();
         }
+        saveBlocking();
     }
 
     public synchronized PlayerMorphData getOrCreate(Player player) {

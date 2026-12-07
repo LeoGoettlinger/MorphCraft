@@ -1,34 +1,25 @@
 # MorphCraft
 
-Serverseitiges Morph-Plugin für Minecraft/Paper **26.1.2** (Purpur-kompatibel) — Autor: **SampleCraft**
+Serverseitiges Morph-Plugin für Minecraft/Paper **26.2 und 26.3** — Autor: **SampleCraft**
 
 Verwandelt Spieler rein per Packet-Verkleidung (LibsDisguises + PacketEvents) in Mobs.
 **Kein Client-Mod nötig** — ein normaler Vanilla-Client reicht.
 
 ## Bauen
 
-Voraussetzung: Java 21+ zum Ausführen von Gradle selbst (Gradle 9.6.1 unterstützt auch Java 25
-direkt). Beim ersten Lauf lädt der Gradle Wrapper automatisch die passende Gradle-Version
-sowie Paper API / LibsDisguises / LuckPerms / PlaceholderAPI aus deren offiziellen Repositories
-herunter — dafür wird eine normale Internetverbindung benötigt.
+Voraussetzung: **Java 25**. Beim ersten Lauf lädt der Gradle Wrapper die passende Gradle-Version
+sowie Paper API und die Plugin-Abhängigkeiten aus den konfigurierten Repositories herunter.
 
-```powershell
-.\gradlew clean build
-```
+Standardmäßig wird gegen Paper 26.3 gebaut. Beide Ziele lassen sich gezielt testen:
 
 ```bash
-./gradlew clean build
+./gradlew clean test build -PpaperVersion=26.2
+./gradlew clean test build -PpaperVersion=26.3
 ```
 
-Die fertige Plugin-Datei liegt danach unter `build/libs/MorphCraft-1.0.0.jar`.
-
-> **Hinweis zur Erstellung:** Dieses Projekt wurde in einer sandboxten Umgebung ohne Zugriff auf
-> Maven Central / repo.papermc.io / Gradle-Verteilungsserver geschrieben. Der Code wurde daher
-> nicht in dieser Umgebung kompiliert, sondern so sorgfältig wie möglich gegen den tatsächlichen
-> Quellcode von Paper, LibsDisguises und PlaceholderAPI (per GitHub-Abgleich) geprüft. Bitte den
-> ersten Build lokal ausführen und die Konsole im Blick behalten, falls sich einzelne
-> Bibliotheksversionen zwischenzeitlich geändert haben (siehe TODO-Kommentare in
-> `build.gradle.kts`).
+Unter Windows kannst du `./gradlew` durch `gradlew.bat` ersetzen. Die jeweiligen JARs liegen
+unter `build/libs/`, zum Beispiel `MorphCraft-1.0.0-paper-26.2.jar`. GitHub Actions baut und
+testet beide Paper-Versionen bei jedem Push und Pull Request. Ein `v*`-Tag baut beide Varianten erneut und hängt die getesteten JARs automatisch an den GitHub Release an.
 
 ## Installation auf dem Server
 
@@ -37,7 +28,7 @@ Die fertige Plugin-Datei liegt danach unter `build/libs/MorphCraft-1.0.0.jar`.
    - [LibsDisguises](https://www.spigotmc.org/resources/libs-disguises-free.81/) (zwingend erforderlich)
    - optional: [LuckPerms](https://luckperms.net/) — wird automatisch erkannt, ist aber nicht nötig
    - optional: [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/) — aktiviert `%morphcraft_*%`
-2. `MorphCraft-1.0.0.jar` in den `plugins`-Ordner legen.
+2. Das passende `MorphCraft-1.0.0-paper-26.2.jar` oder `MorphCraft-1.0.0-paper-26.3.jar` in den `plugins`-Ordner legen.
 3. Server (neu)starten. Beim ersten Start werden `config.yml`, `spieler.yml`, `messages_de.yml`,
    `messages_en.yml`, `tutorial.yml`, `rules.yml` und `readme.txt` automatisch angelegt.
 4. `config.yml` nach Wunsch anpassen — **jede Änderung an diesen Dateien wird automatisch sofort

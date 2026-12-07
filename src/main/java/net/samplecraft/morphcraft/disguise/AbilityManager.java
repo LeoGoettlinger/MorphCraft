@@ -72,6 +72,9 @@ public class AbilityManager {
     // eine Flugberechtigung wegnimmt, die z. B. ein anderes Plugin (Kit, Fly-Command, ...) unabhängig
     // von MorphCraft gewährt hat.
     private final java.util.Set<UUID> flightGrantedByUs = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    // Existing vanilla/plugin potion effects are preserved while MorphCraft temporarily
+    // overrides managed effects, then restored with their elapsed duration deducted.
+    private final Map<UUID, Map<PotionEffectType, TimedPotionEffect>> originalPotionEffects = new ConcurrentHashMap<>();
 
     public AbilityManager(MorphCraft plugin) {
         this.plugin = plugin;
@@ -91,35 +94,45 @@ public class AbilityManager {
     // =====================================================================================
 
     public void applyPassive(Player player, String mob) {
+        originalPotionEffects.computeIfAbsent(player.getUniqueId(), ignored -> {
+            Map<PotionEffectType, TimedPotionEffect> snapshot = new java.util.HashMap<>();
+            for (PotionEffectType type : MANAGED_POTION_EFFECTS) {
+                PotionEffect current = player.getPotionEffect(type);
+                if (current != null) {
+                    snapshot.put(type, new TimedPotionEffect(current, System.currentTimeMillis()));
+                }
+            }
+            return snapshot;
+        });
         MobProfile profile = MobProfileRegistry.get(mob);
         double power = power();
 
         if (profile.isFlight()) {
             player.setAllowFlight(true);
             flightGrantedByUs.add(player.getUniqueId());
-            addModifier(player, Attribute.GENERIC_FLYING_SPEED, KEY_FLY_SPEED, 0.02, AttributeModifier.Operation.ADD_NUMBER);
+            addModifier(player, Attribute.FLYING_SPEED, KEY_FLY_SPEED, 0.02, AttributeModifier.Operation.ADD_NUMBER);
         }
         if (profile.speedBonus() > 0) {
-            addModifier(player, Attribute.GENERIC_MOVEMENT_SPEED, KEY_SPEED,
+            addModifier(player, Attribute.MOVEMENT_SPEED, KEY_SPEED,
                     profile.speedBonus() * power, AttributeModifier.Operation.ADD_SCALAR);
         }
         if (profile.attackBonus() > 0) {
-            addModifier(player, Attribute.GENERIC_ATTACK_DAMAGE, KEY_ATTACK,
+            addModifier(player, Attribute.ATTACK_DAMAGE, KEY_ATTACK,
                     profile.attackBonus() * power, AttributeModifier.Operation.ADD_NUMBER);
         }
         if (profile.knockbackResistanceBonus() > 0) {
             double amount = Math.min(1.0, profile.knockbackResistanceBonus() * power);
-            addModifier(player, Attribute.GENERIC_KNOCKBACK_RESISTANCE, KEY_KNOCKBACK_RES,
+            addModifier(player, Attribute.KNOCKBACK_RESISTANCE, KEY_KNOCKBACK_RES,
                     amount, AttributeModifier.Operation.ADD_NUMBER);
         }
         if (profile.isFallImmune()) {
-            addModifier(player, Attribute.GENERIC_FALL_DAMAGE_MULTIPLIER, KEY_FALL_MULT,
+            addModifier(player, Attribute.FALL_DAMAGE_MULTIPLIER, KEY_FALL_MULT,
                     -1.0, AttributeModifier.Operation.ADD_SCALAR);
-            addModifier(player, Attribute.GENERIC_SAFE_FALL_DISTANCE, KEY_SAFE_FALL,
+            addModifier(player, Attribute.SAFE_FALL_DISTANCE, KEY_SAFE_FALL,
                     1000, AttributeModifier.Operation.ADD_NUMBER);
         }
         if (profile.isAquatic()) {
-            addModifier(player, Attribute.GENERIC_WATER_MOVEMENT_EFFICIENCY, KEY_WATER_EFF,
+            addModifier(player, Attribute.WATER_MOVEMENT_EFFICIENCY, KEY_WATER_EFF,
                     1.0, AttributeModifier.Operation.ADD_NUMBER);
             player.addPotionEffect(new PotionEffect(PotionEffectType.WATER_BREATHING, Integer.MAX_VALUE, 0, true, false, true));
         }
@@ -136,7 +149,7 @@ public class AbilityManager {
      * Spieler exakt seinen vorherigen Wert zurück, egal was der war.
      */
     public void applyHealthOverride(Player player, double overrideValue) {
-        AttributeInstance instance = player.getAttribute(Attribute.GENERIC_MAX_HEALTH);
+        AttributeInstance instance = player.getAttribute(Attribute.MAX_HEALTH);
         if (instance == null || overrideValue <= 0) {
             return;
         }
@@ -149,7 +162,7 @@ public class AbilityManager {
     }
 
     public void removeHealthOverride(Player player) {
-        AttributeInstance instance = player.getAttribute(Attribute.GENERIC_MAX_HEALTH);
+        AttributeInstance instance = player.getAttribute(Attribute.MAX_HEALTH);
         if (instance != null) {
             instance.removeModifier(KEY_HEALTH_OVERRIDE);
         }
@@ -162,19 +175,37 @@ public class AbilityManager {
             player.setFlying(false);
         }
 
-        removeModifier(player, Attribute.GENERIC_FLYING_SPEED, KEY_FLY_SPEED);
-        removeModifier(player, Attribute.GENERIC_MOVEMENT_SPEED, KEY_SPEED);
-        removeModifier(player, Attribute.GENERIC_ATTACK_DAMAGE, KEY_ATTACK);
-        removeModifier(player, Attribute.GENERIC_KNOCKBACK_RESISTANCE, KEY_KNOCKBACK_RES);
-        removeModifier(player, Attribute.GENERIC_FALL_DAMAGE_MULTIPLIER, KEY_FALL_MULT);
-        removeModifier(player, Attribute.GENERIC_SAFE_FALL_DISTANCE, KEY_SAFE_FALL);
-        removeModifier(player, Attribute.GENERIC_WATER_MOVEMENT_EFFICIENCY, KEY_WATER_EFF);
+        removeModifier(player, Attribute.FLYING_SPEED, KEY_FLY_SPEED);
+        removeModifier(player, Attribute.MOVEMENT_SPEED, KEY_SPEED);
+        removeModifier(player, Attribute.ATTACK_DAMAGE, KEY_ATTACK);
+        removeModifier(player, Attribute.KNOCKBACK_RESISTANCE, KEY_KNOCKBACK_RES);
+        removeModifier(player, Attribute.FALL_DAMAGE_MULTIPLIER, KEY_FALL_MULT);
+        removeModifier(player, Attribute.SAFE_FALL_DISTANCE, KEY_SAFE_FALL);
+        removeModifier(player, Attribute.WATER_MOVEMENT_EFFICIENCY, KEY_WATER_EFF);
         removeHealthOverride(player);
 
-        for (PotionEffectType type : MANAGED_POTION_EFFECTS) {
-            player.removePotionEffect(type);
+        Map<PotionEffectType, TimedPotionEffect> previousEffects = originalPotionEffects.remove(player.getUniqueId());
+        if (previousEffects != null) {
+            for (PotionEffectType type : MANAGED_POTION_EFFECTS) {
+                player.removePotionEffect(type);
+                TimedPotionEffect previous = previousEffects.get(type);
+                if (previous != null) {
+                    PotionEffect original = previous.effect();
+                    int remainingTicks = original.getDuration();
+                    if (remainingTicks != Integer.MAX_VALUE) {
+                        long elapsedTicks = Math.max(0L, (System.currentTimeMillis() - previous.capturedAtMillis()) / 50L);
+                        remainingTicks = (int) Math.max(0L, remainingTicks - elapsedTicks);
+                    }
+                    if (remainingTicks > 0) {
+                        player.addPotionEffect(new PotionEffect(type, remainingTicks, original.getAmplifier(),
+                                original.isAmbient(), original.hasParticles(), original.hasIcon()));
+                    }
+                }
+            }
         }
     }
+
+    private record TimedPotionEffect(PotionEffect effect, long capturedAtMillis) {}
 
     /** Kleiner Partikel-/Sound-Übergang beim Morphen bzw. Entmorphen (rein kosmetisch). */
     public void playTransitionEffect(Player player) {

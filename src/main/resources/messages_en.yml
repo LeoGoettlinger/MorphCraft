@@ -34,7 +34,7 @@ menu:
   unlocked-lore: "<green>Unlocked - click to morph</green>"
 
 admin:
-  reloaded: "<green>Configuration and player data reloaded.</green>"
+  reloaded: "<green>Configuration and messages reloaded.</green>"
   saved: "<green>All player data has been saved.</green>"
   mode-set: "<green>Mode set to <yellow>%mode%</yellow>.</green>"
   given: "<green>%player% received %mob%.</green>"

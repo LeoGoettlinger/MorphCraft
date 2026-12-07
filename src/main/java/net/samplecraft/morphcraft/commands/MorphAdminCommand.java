@@ -57,7 +57,8 @@ public class MorphAdminCommand implements CommandExecutor, TabCompleter {
     private void handleReload(CommandSender sender) {
         plugin.getConfigManager().load();
         plugin.getMessageManager().load();
-        plugin.getPlayerDataManager().load();
+        // Player state is already live in memory; reloading the YAML here could discard recent
+        // changes that have not reached the asynchronous autosave queue yet.
         plugin.getMessageManager().send(sender, "admin.reloaded");
     }
 
