@@ -96,8 +96,8 @@ jobs:
           set +e
           set -x
           ls -lah release-assets
-          if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release create "$GITHUB_REF_NAME" --target "$GITHUB_SHA" \
+          if ! gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
               --title "MorphCraft $GITHUB_REF_NAME" \
               --notes "MorphCraft release for Paper 26.2 and 26.3. Includes one tested plugin JAR for each Paper API line." 2>&1 | tee release-create.log
             result=${PIPESTATUS[0]}
@@ -106,7 +106,7 @@ jobs:
               exit "$result"
             fi
           fi
-          gh release upload "$GITHUB_REF_NAME" release-assets/*.jar --clobber 2>&1 | tee release-upload.log
+          gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" release-assets/*.jar --clobber 2>&1 | tee release-upload.log
           result=${PIPESTATUS[0]}
           if [ "$result" -ne 0 ]; then
             while IFS= read -r line; do echo "::error title=Release asset upload::$line"; done < release-upload.log
